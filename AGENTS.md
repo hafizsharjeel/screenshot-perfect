@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Read existing public facility tables through a stateless publishable client; never provision or mutate a replacement schema, because the app audits the user's existing records.
+- Keep query filters in typed URL search parameters and use Query-backed loaders, because searches must remain shareable and paginated.
+- Scope every deficiencies read to the facility's single CCN, because the citation dataset is large.
+- Use the NIH Clinical Tables endpoints for public NPI reads and keep comparison state in the shared shell, because provider data is live and comparisons span directories.

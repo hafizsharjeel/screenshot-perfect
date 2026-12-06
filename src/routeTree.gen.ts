@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NpiLookupRouteImport } from './routes/npi-lookup'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as FacilitySlugRouteImport } from './routes/facility.$slug'
+import { Route as StateStateCodeRouteImport } from './routes/state.$stateCode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NpiLookupRoute = NpiLookupRouteImport.update({
+  id: '/npi-lookup',
+  path: '/npi-lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacilitySlugRoute = FacilitySlugRouteImport.update({
+  id: '/facility/$slug',
+  path: '/facility/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StateStateCodeRoute = StateStateCodeRouteImport.update({
+  id: '/state/$stateCode',
+  path: '/state/$stateCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/npi-lookup': typeof NpiLookupRoute
+  '/search': typeof SearchRoute
+  '/facility/$slug': typeof FacilitySlugRoute
+  '/state/$stateCode': typeof StateStateCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/npi-lookup': typeof NpiLookupRoute
+  '/search': typeof SearchRoute
+  '/facility/$slug': typeof FacilitySlugRoute
+  '/state/$stateCode': typeof StateStateCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/npi-lookup': typeof NpiLookupRoute
+  '/search': typeof SearchRoute
+  '/facility/$slug': typeof FacilitySlugRoute
+  '/state/$stateCode': typeof StateStateCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/npi-lookup' | '/search' | '/facility/$slug' | '/state/$stateCode'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/npi-lookup' | '/search' | '/facility/$slug' | '/state/$stateCode'
+  id:
+    | '__root__'
+    | '/'
+    | '/npi-lookup'
+    | '/search'
+    | '/facility/$slug'
+    | '/state/$stateCode'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  NpiLookupRoute: typeof NpiLookupRoute
+  SearchRoute: typeof SearchRoute
+  FacilitySlugRoute: typeof FacilitySlugRoute
+  StateStateCodeRoute: typeof StateStateCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/npi-lookup': {
+      id: '/npi-lookup'
+      path: '/npi-lookup'
+      fullPath: '/npi-lookup'
+      preLoaderRoute: typeof NpiLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facility/$slug': {
+      id: '/facility/$slug'
+      path: '/facility/$slug'
+      fullPath: '/facility/$slug'
+      preLoaderRoute: typeof FacilitySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/state/$stateCode': {
+      id: '/state/$stateCode'
+      path: '/state/$stateCode'
+      fullPath: '/state/$stateCode'
+      preLoaderRoute: typeof StateStateCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  NpiLookupRoute: NpiLookupRoute,
+  SearchRoute: SearchRoute,
+  FacilitySlugRoute: FacilitySlugRoute,
+  StateStateCodeRoute: StateStateCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
