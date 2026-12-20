@@ -11,7 +11,9 @@ export const Route = createFileRoute("/search")({
     meta(
       "Find a nursing home",
       "Search public nursing home ratings, federal fines, safety citations, and staffing. Compare verified facility records.",
-    ),
+    "/search",
+  { noindex: true },
+),
   component: SearchPage,
   errorComponent: PageError,
   notFoundComponent: Missing,

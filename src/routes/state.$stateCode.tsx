@@ -11,27 +11,38 @@ export const Route = createFileRoute("/state/$stateCode")({
     if (!states.some((s) => s.code === state)) throw notFound();
     return context.queryClient.ensureQueryData(directoryOptions({ ...deps, state }));
   },
-  head: ({ params }) =>
-    meta(
-      `Nursing homes in ${states.find((s) => s.code === params.stateCode.toUpperCase())?.name ?? params.stateCode}`,
-      "Explore local nursing home ratings, staffing measures, safety citations, and fines.",
-    ),
+  head: ({ params }) => {
+    const code = params.stateCode.toLowerCase();
+    const stateName =
+      states.find((s) => s.code === params.stateCode.toUpperCase())?.name ??
+      params.stateCode.toUpperCase();
+
+    return meta(
+      `Nursing homes in ${stateName}`,
+      `Explore nursing home ratings, staffing measures, safety citations, and federal fines in ${stateName}.`,
+      `/state/${code}`,
+    );
+  },
   component: StatePage,
   errorComponent: PageError,
   notFoundComponent: Missing,
 });
+
 function StatePage() {
   const search = Route.useSearch();
   const { stateCode } = Route.useParams();
   const navigate = useNavigate();
   const state = stateCode.toUpperCase();
+
   return (
     <Directory
       value={{ ...search, state }}
       onChange={(next) => {
         if (next.state !== state) {
           void navigate({ to: "/search", search: next });
-        } else void navigate({ to: "/state/$stateCode", params: { stateCode }, search: next });
+        } else {
+          void navigate({ to: "/state/$stateCode", params: { stateCode }, search: next });
+        }
       }}
       title={`Nursing homes in ${states.find((s) => s.code === state)?.name ?? state}`}
     />

@@ -13,15 +13,20 @@ import {
   GitCompareArrows,
   X,
   Building2,
+  Search,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { money, number, canCompare, type Facility, type Provider } from "@/lib/care-data";
+
 const ComparisonContext = createContext<{ selected: Facility[]; toggle: (f: Facility) => void }>({
   selected: [],
   toggle: () => {},
 });
+
 export const useComparison = () => useContext(ComparisonContext);
+
 export const metrics: {
   label: string;
   key: keyof Facility;
@@ -39,20 +44,24 @@ export const metrics: {
   { label: "Weekend nurse hours / day", key: "weekend_nurse_hours_per_day" },
   { label: "Nurse turnover", key: "nurse_turnover_pct", low: true, format: (n) => `${number(n)}%` },
 ];
+
 export function Shell({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
   const [selected, setSelected] = useState<Facility[]>([]);
   const [open, setOpen] = useState(false);
+
   useEffect(() => {
     const value = localStorage.getItem("careaudit-theme") === "dark";
     setDark(value);
     document.documentElement.classList.toggle("dark", value);
   }, []);
+
   function theme() {
     setDark(!dark);
     document.documentElement.classList.toggle("dark", !dark);
     localStorage.setItem("careaudit-theme", !dark ? "dark" : "light");
   }
+
   function toggle(f: Facility) {
     setSelected((prev) =>
       prev.some((x) => x.ccn === f.ccn)
@@ -62,30 +71,47 @@ export function Shell({ children }: { children: ReactNode }) {
           : prev,
     );
   }
+
   return (
     <ComparisonContext.Provider value={{ selected, toggle }}>
       <header className="navbar">
         <div className="wrap flex h-full items-center justify-between gap-4">
-          <Link to="/" className="brand" aria-label="CareAudit home">
+          <Link to="/" className="brand" aria-label="CareAudit USA home">
             <ShieldCheck className="brand-mark size-10" />
-            <span>
-              Care<span className="text-primary">Audit</span>
-              <span className="text-primary">.</span>
-            </span>
+            <div className="flex items-center tracking-tight">
+              <strong className="font-extrabold text-foreground">Care</strong>
+              <strong className="font-extrabold text-primary">Audit</strong>
+              <span className="ml-1.5 rounded-md border border-primary/25 bg-accent px-1.5 py-0.5 text-[11px] font-extrabold tracking-widest text-primary uppercase">
+                USA
+              </span>
+            </div>
           </Link>
-          <nav className="hidden items-center gap-8 md:flex">
-            <Link to="/search" className="nav-link">
+
+          <nav className="hidden items-center gap-2 lg:flex">
+            <Link
+              to="/search"
+              activeProps={{ className: "!bg-accent !text-primary" }}
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[15px] font-bold text-foreground transition-colors hover:bg-accent hover:text-primary"
+            >
+              <Building2 className="size-4 text-primary" />
               Find a facility
             </Link>
-            <Link to="/npi-lookup" className="nav-link">
-              NPI lookup <ArrowUpRight className="size-3.5" />
+            <Link
+              to="/npi-lookup"
+              activeProps={{ className: "!bg-accent !text-primary" }}
+              className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[15px] font-bold text-foreground transition-colors hover:bg-accent hover:text-primary"
+            >
+              <Search className="size-4 text-primary" />
+              NPI lookup
+              <ArrowUpRight className="size-3.5 text-primary" />
             </Link>
-            <span className="nav-link">
-              <ShieldCheck className="size-4 text-primary" />
+            <span className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-accent/75 px-3 py-1 text-xs font-semibold text-primary">
+              <ShieldCheck className="size-3.5" />
               Public data. Clear answers.
             </span>
           </nav>
-          <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-2.5">
             <Button
               variant="ghost"
               size="icon"
@@ -95,16 +121,17 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun /> : <Moon />}
             </Button>
-            <Button asChild className="hidden sm:inline-flex">
-              <Link to="/search">
-                Find care <ArrowUpRight />
+            <Button asChild className="hidden font-bold shadow-sm sm:inline-flex">
+              <Link to="/guides">
+                <BookOpen className="size-4" />
+                Guides
               </Link>
             </Button>
             <Button
               asChild
               size="icon"
               variant="ghost"
-              className="md:hidden"
+              className="lg:hidden"
               aria-label="Find a facility"
             >
               <Link to="/search">
@@ -118,26 +145,44 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="footer">
         <div className="wrap">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <Link to="/" className="brand text-xl">
+            <Link to="/" className="brand text-xl" aria-label="CareAudit USA home">
               <ShieldCheck className="size-6 text-primary" />
-              CareAudit.
+              <div className="flex items-center tracking-tight">
+                <strong className="font-extrabold text-foreground">Care</strong>
+                <strong className="font-extrabold text-primary">Audit</strong>
+                <span className="ml-1.5 rounded border border-primary/25 bg-accent px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest text-primary uppercase">
+                  USA
+                </span>
+              </div>
             </Link>
-            <div className="flex gap-6 text-xs text-muted-foreground">
-              <Link to="/search">Facility directory</Link>
-              <Link to="/npi-lookup">NPI registry</Link>
-              <span>Independent. Transparent. Public.</span>
-            </div>
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-foreground/80"
+            >
+              <Link to="/about" className="hover:text-primary">
+                About
+              </Link>
+              <Link to="/privacy" className="hover:text-primary">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-primary">
+                Terms &amp; Disclaimer
+              </Link>
+              <Link to="/contact" className="hover:text-primary">
+                Contact
+              </Link>
+            </nav>
           </div>
           <p className="mt-6 max-w-4xl text-xs leading-6 text-muted-foreground">
-            CareAudit presents public data from CMS Care Compare and the NIH NLM / NPPES registries.
-            Records may not reflect current conditions and do not constitute medical or legal
-            advice. Verify information directly with the facility or provider.
+            CareAudit USA presents public data from CMS Care Compare and the NIH NLM / NPPES
+            registries. Records may not reflect current conditions and do not constitute medical or
+            legal advice. Verify information directly with the facility or provider.
           </p>
-          <div className="mt-5 flex justify-between border-t pt-4 text-[11px] text-muted-foreground">
-            <span>© 2026 CareAudit. All rights reserved.</span>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-[11px] text-muted-foreground">
+            <span>© 2026 CareAudit USA. All rights reserved.</span>
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5" />
-              Built for informed care decisions
+              Independent. Transparent. Public.
             </span>
           </div>
         </div>
@@ -200,6 +245,7 @@ export function Shell({ children }: { children: ReactNode }) {
     </ComparisonContext.Provider>
   );
 }
+
 export function ConnectionNote() {
   return (
     <div className="connection-note">
@@ -220,6 +266,7 @@ export function ConnectionNote() {
     </div>
   );
 }
+
 export function Stars({ rating }: { rating: number }) {
   return (
     <span className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
@@ -229,63 +276,99 @@ export function Stars({ rating }: { rating: number }) {
     </span>
   );
 }
+
 export function FacilityCard({ f, spotlight = false }: { f: Facility; spotlight?: boolean }) {
   const { selected, toggle } = useComparison();
   const active = selected.some((x) => x.ccn === f.ccn);
+  const rating = f.overall_rating != null ? Number(f.overall_rating) : null;
+  const zeroFines = !f.total_fines_amount || Number(f.total_fines_amount) === 0;
+
+  const badgeClass = spotlight
+    ? "pill danger"
+    : rating == null
+      ? "pill !bg-muted !text-muted-foreground"
+      : rating >= 4
+        ? "pill !bg-emerald-100 !text-emerald-800 dark:!bg-emerald-950/70 dark:!text-emerald-300"
+        : rating === 3
+          ? "pill caution"
+          : "pill danger";
+
   return (
-    <article className="facility-card">
-      <div className="mb-4 flex justify-between gap-3">
-        <span className={spotlight ? "pill danger" : "pill"}>
-          {spotlight ? "Federal fine record" : `${f.overall_rating} / 5 overall`}{" "}
-          {!spotlight && <Star className="size-3 fill-current" />}
-        </span>
-        <Building2 className="size-5 text-muted-foreground" />
-      </div>
-      <Link
-        to="/facility/$slug"
-        params={{ slug: f.slug }}
-        className="font-display text-base font-bold hover:text-primary"
-      >
-        {f.name}
-      </Link>
-      <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
-        <MapPin className="mt-0.5 size-3.5 shrink-0" />
-        {f.address}, {f.city}, {f.state} {f.zip}
-      </p>
-      <div className="mt-5 border-t pt-4">
-        <p className="text-[11px] text-muted-foreground">TOTAL FEDERAL FINES</p>
-        <p className="fine-amount mt-1">{money(f.total_fines_amount)}</p>
-      </div>
-      <div className="mt-4 flex justify-between gap-2 text-xs text-muted-foreground">
-        <span>{number(f.total_deficiencies_count)} deficiencies</span>
-        <span>{number(f.total_nurse_hours_per_day)} nurse hrs/day</span>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {f.abuse_icon && <span className="pill danger">Abuse citation</span>}
-        {f.changed_ownership_last_12m && <span className="pill caution">New ownership</span>}
-      </div>
-      <div className="mt-4 flex items-center justify-between border-t pt-3">
+    <article className="facility-card flex flex-col justify-between transition-all duration-200 hover:border-primary/35 hover:shadow-md">
+      <div>
+        <div className="mb-4 flex justify-between gap-3">
+          <span className={badgeClass}>
+            {spotlight
+              ? "Federal fine record"
+              : rating == null
+                ? "Not yet rated"
+                : `${rating} / 5 overall`}{" "}
+            {!spotlight && rating != null && <Star className="size-3 fill-current" />}
+          </span>
+          <Building2 className="size-5 text-muted-foreground" />
+        </div>
         <Link
           to="/facility/$slug"
           params={{ slug: f.slug }}
-          className="flex items-center gap-1 text-xs font-semibold text-primary"
+          className="font-display text-base font-bold transition-colors hover:text-primary"
         >
-          View full report <ArrowUpRight className="size-3.5" />
+          {f.name}
         </Link>
+        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
+          <MapPin className="mt-0.5 size-3.5 shrink-0" />
+          {f.address}, {f.city}, {f.state} {f.zip}
+        </p>
+        <div className="mt-5 border-t pt-4">
+          <p className="text-[11px] text-muted-foreground">TOTAL FEDERAL FINES</p>
+          <p
+            className={`fine-amount mt-1 ${
+              zeroFines ? "!text-emerald-600 dark:!text-emerald-400" : ""
+            }`}
+          >
+            {money(f.total_fines_amount)}
+          </p>
+        </div>
+        <div className="mt-4 flex justify-between gap-2 text-xs text-muted-foreground">
+          <span>{number(f.total_deficiencies_count)} deficiencies</span>
+          <span>{number(f.total_nurse_hours_per_day)} nurse hrs/day</span>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {f.abuse_icon && <span className="pill danger">Abuse citation</span>}
+          {f.changed_ownership_last_12m && <span className="pill caution">New ownership</span>}
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center gap-2.5 border-t pt-4">
         <Button
-          variant={active ? "secondary" : "ghost"}
+          asChild
+          size="sm"
+          className="group h-9 flex-1 bg-primary font-bold text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md"
+        >
+          <Link to="/facility/$slug" params={{ slug: f.slug }}>
+            View full report
+            <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </Button>
+        <Button
+          variant="outline"
           size="sm"
           aria-pressed={active}
           disabled={!canCompare(selected, f)}
           onClick={() => toggle(f)}
+          className={`h-9 shrink-0 font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
+            active
+              ? "border-primary bg-accent text-primary shadow-xs hover:bg-accent/80"
+              : "border-border bg-background text-foreground hover:border-primary/50 hover:bg-accent hover:text-primary"
+          }`}
         >
-          <GitCompareArrows />
+          {active ? <Check className="size-3.5" /> : <GitCompareArrows className="size-3.5" />}
           {active ? "Selected" : "Compare"}
         </Button>
       </div>
     </article>
   );
 }
+
 export function CopyNpi({ npi }: { npi: string }) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -309,6 +392,7 @@ export function CopyNpi({ npi }: { npi: string }) {
     </Button>
   );
 }
+
 export function ProviderCard({ p }: { p: Provider }) {
   return (
     <article className="facility-card">
@@ -338,12 +422,20 @@ export function ProviderCard({ p }: { p: Provider }) {
     </article>
   );
 }
+
 export function PageError({ error }: ErrorComponentProps) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null && "message" in error
+        ? String((error as { message: unknown }).message)
+        : JSON.stringify(error);
+
   return (
     <main className="wrap section">
       <h1 className="page-title">We couldn’t retrieve these records</h1>
       <p role="alert" className="mt-4 text-muted-foreground">
-        {error instanceof Error ? error.message : String(error)}
+        {message}
       </p>
       <Button className="mt-5" onClick={() => window.location.reload()}>
         Try again
@@ -351,6 +443,7 @@ export function PageError({ error }: ErrorComponentProps) {
     </main>
   );
 }
+
 export function Missing() {
   return (
     <main className="wrap section">

@@ -10,9 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as NpiLookupRouteImport } from './routes/npi-lookup'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as FacilitySlugRouteImport } from './routes/facility.$slug'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as StateStateCodeRouteImport } from './routes/state.$stateCode'
 
 const IndexRoute = IndexRouteImport.update({
@@ -20,9 +26,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NpiLookupRoute = NpiLookupRouteImport.update({
   id: '/npi-lookup',
   path: '/npi-lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -30,9 +51,24 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FacilitySlugRoute = FacilitySlugRouteImport.update({
   id: '/facility/$slug',
   path: '/facility/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StateStateCodeRoute = StateStateCodeRouteImport.update({
@@ -43,47 +79,98 @@ const StateStateCodeRoute = StateStateCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/npi-lookup': typeof NpiLookupRoute
+  '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/facility/$slug': typeof FacilitySlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/state/$stateCode': typeof StateStateCodeRoute
+  '/guides/': typeof GuidesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/npi-lookup': typeof NpiLookupRoute
+  '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/facility/$slug': typeof FacilitySlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/state/$stateCode': typeof StateStateCodeRoute
+  '/guides': typeof GuidesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/npi-lookup': typeof NpiLookupRoute
+  '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
+  '/terms': typeof TermsRoute
   '/facility/$slug': typeof FacilitySlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/state/$stateCode': typeof StateStateCodeRoute
+  '/guides/': typeof GuidesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/npi-lookup' | '/search' | '/facility/$slug' | '/state/$stateCode'
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/npi-lookup'
+    | '/privacy'
+    | '/search'
+    | '/terms'
+    | '/facility/$slug'
+    | '/guides/$slug'
+    | '/state/$stateCode'
+    | '/guides/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/npi-lookup' | '/search' | '/facility/$slug' | '/state/$stateCode'
+  to:
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/npi-lookup'
+    | '/privacy'
+    | '/search'
+    | '/terms'
+    | '/facility/$slug'
+    | '/guides/$slug'
+    | '/state/$stateCode'
+    | '/guides'
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/contact'
     | '/npi-lookup'
+    | '/privacy'
     | '/search'
+    | '/terms'
     | '/facility/$slug'
+    | '/guides/$slug'
     | '/state/$stateCode'
+    | '/guides/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  ContactRoute: typeof ContactRoute
   NpiLookupRoute: typeof NpiLookupRoute
+  PrivacyRoute: typeof PrivacyRoute
   SearchRoute: typeof SearchRoute
+  TermsRoute: typeof TermsRoute
   FacilitySlugRoute: typeof FacilitySlugRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   StateStateCodeRoute: typeof StateStateCodeRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -95,11 +182,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/npi-lookup': {
       id: '/npi-lookup'
       path: '/npi-lookup'
       fullPath: '/npi-lookup'
       preLoaderRoute: typeof NpiLookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -109,11 +217,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/facility/$slug': {
       id: '/facility/$slug'
       path: '/facility/$slug'
       fullPath: '/facility/$slug'
       preLoaderRoute: typeof FacilitySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/state/$stateCode': {
@@ -128,10 +257,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  ContactRoute: ContactRoute,
   NpiLookupRoute: NpiLookupRoute,
+  PrivacyRoute: PrivacyRoute,
   SearchRoute: SearchRoute,
+  TermsRoute: TermsRoute,
   FacilitySlugRoute: FacilitySlugRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   StateStateCodeRoute: StateStateCodeRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

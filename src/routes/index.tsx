@@ -25,7 +25,8 @@ export const Route = createFileRoute("/")({
     meta(
       "CareAudit — Clear facts. Better care.",
       "Explore nursing home ratings, federal fines, inspection records, and live NPI provider verification with CareAudit.",
-    ),
+    "/",
+  ),
   component: Home,
   errorComponent: PageError,
   notFoundComponent: Missing,

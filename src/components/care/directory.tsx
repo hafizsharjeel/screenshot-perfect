@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { directoryOptions, states, type Filters } from "@/lib/care-data";
 import { ConnectionNote, FacilityCard } from "./shared";
+
 export function Directory({
   value,
   onChange,
@@ -16,9 +17,15 @@ export function Directory({
 }) {
   const { data } = useSuspenseQuery(directoryOptions(value));
   const [draft, setDraft] = useState(value.q);
+
+  useEffect(() => {
+    setDraft(value.q);
+  }, [value.q]);
+
   function update(partial: Partial<Filters>) {
     onChange({ ...value, ...partial, page: partial.page ?? 0 });
   }
+
   return (
     <main className="wrap section">
       <div className="eyebrow">
@@ -43,7 +50,7 @@ export function Directory({
             className="input pl-10"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Facility name, city, state, or ZIP code"
+            placeholder="Facility name, city, state, or ZIP code (e.g. Brooklyn, NY or 90210)"
           />
         </div>
         <Button type="submit" className="h-[42px]">
@@ -124,7 +131,8 @@ export function Directory({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() =>
+            onClick={() => {
+              setDraft("");
               onChange({
                 ...value,
                 q: "",
@@ -133,9 +141,10 @@ export function Directory({
                 zero: false,
                 safe: false,
                 ownership: "",
+                sort: "featured",
                 page: 0,
-              })
-            }
+              });
+            }}
           >
             Clear filters
           </Button>
@@ -151,12 +160,21 @@ export function Directory({
               value={value.sort}
               onChange={(e) => update({ sort: e.target.value })}
             >
+              <option value="featured">All facilities (A–Z)</option>
               <option value="rating">Highest rated</option>
               <option value="low">Lowest fines</option>
               <option value="high">Highest fines</option>
               <option value="beds">Most beds</option>
             </select>
           </div>
+
+          {data?.fallbackNote && (
+            <div className="mb-5 flex items-center gap-2.5 rounded-lg border border-primary/25 bg-accent px-4 py-3 text-xs font-semibold text-primary">
+              <MapPin className="size-4 shrink-0" />
+              <span>{data.fallbackNote}</span>
+            </div>
+          )}
+
           {!data ? (
             <ConnectionNote />
           ) : data.rows.length === 0 ? (

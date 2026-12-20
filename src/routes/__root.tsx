@@ -14,6 +14,9 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Shell } from "@/components/care/shared";
 
+const FAVICON_DATA_URI =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%233B268C'/%3E%3Cpath d='M32 13L17 19.5V31.5C17 41.3 23.4 50.3 32 53C40.6 50.3 47 41.3 47 31.5V19.5L32 13Z' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 32.5L30 37.5L39.5 27.5' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -76,19 +79,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CareAudit | Healthcare transparency" },
+      { title: "CareAudit USA | Healthcare transparency" },
       {
         name: "description",
         content: "Independent healthcare transparency and public provider records.",
       },
-      { name: "author", content: "CareAudit" },
-      { property: "og:title", content: "CareAudit | Healthcare transparency" },
+      { name: "author", content: "CareAudit USA" },
+      { property: "og:title", content: "CareAudit USA | Healthcare transparency" },
       {
         property: "og:description",
         content: "Independent healthcare transparency and public provider records.",
@@ -105,7 +105,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: FAVICON_DATA_URI, type: "image/svg+xml" },
+      { rel: "shortcut icon", href: FAVICON_DATA_URI, type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
