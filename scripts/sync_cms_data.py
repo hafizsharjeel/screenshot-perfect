@@ -2,8 +2,8 @@ import csv
 import io
 import os
 import re
+import subprocess
 import sys
-import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -36,12 +36,44 @@ URLS = {
 
 def download_csv_rows(url: str):
     print(f"Downloading: {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "CareAudit-Sync/1.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp:
-        text_stream = io.TextIOWrapper(resp, encoding="utf-8-sig", errors="replace")
+    cmd = [
+        "curl",
+        "-fsSL",
+        "--retry",
+        "3",
+        "-H",
+        (
+            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "-H",
+        "Accept: text/csv,application/csv,*/*",
+        "-H",
+        "Accept-Language: en-US,en;q=0.9",
+        url,
+    ]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        text_stream = io.TextIOWrapper(
+            proc.stdout, encoding="utf-8-sig", errors="replace"
+        )
         reader = csv.DictReader(text_stream)
         for row in reader:
-            yield {k.strip(): (v.strip() if isinstance(v, str) else v) for k, v in row.items() if k}
+            yield {
+                k.strip(): (v.strip() if isinstance(v, str) else v)
+                for k, v in row.items()
+                if k
+            }
+    finally:
+        proc.stdout.close()
+        stderr_out = proc.stderr.read().decode("utf-8", errors="replace")
+        proc.stderr.close()
+        ret = proc.wait()
+        if ret != 0:
+            raise RuntimeError(
+                f"curl failed (exit {ret}) for {url}: {stderr_out.strip()}"
+            )
 
 
 def to_int(val):
