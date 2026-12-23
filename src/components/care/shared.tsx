@@ -69,6 +69,77 @@ function wrapCanvasText(
   return lines.slice(0, 2);
 }
 
+function drawCareAuditLogo(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  // Purple rounded square background
+  const boxSize = 34;
+  ctx.fillStyle = "#4f46e5";
+  ctx.beginPath();
+  ctx.roundRect(x, y, boxSize, boxSize, 8);
+  ctx.fill();
+
+  // White ShieldCheck icon inside the box
+  ctx.save();
+  ctx.translate(x + 6, y + 6);
+  ctx.scale(0.92, 0.92);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.1;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(20, 13);
+  ctx.bezierCurveTo(20, 18, 16.5, 20.5, 12.34, 21.95);
+  ctx.quadraticCurveTo(12, 22.05, 11.66, 21.95);
+  ctx.bezierCurveTo(7.5, 20.5, 4, 18, 4, 13);
+  ctx.lineTo(4, 6);
+  ctx.quadraticCurveTo(4, 5.2, 5, 5);
+  ctx.bezierCurveTo(7, 5, 9.5, 3.8, 11.24, 2.28);
+  ctx.quadraticCurveTo(12, 1.8, 12.76, 2.28);
+  ctx.bezierCurveTo(14.51, 3.81, 17, 5, 19, 5);
+  ctx.quadraticCurveTo(20, 5.2, 20, 6);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(9, 12);
+  ctx.lineTo(11, 14);
+  ctx.lineTo(15, 10);
+  ctx.stroke();
+  ctx.restore();
+
+  // "Care" + "Audit" text
+  const textX = x + boxSize + 10;
+  const textY = y + 25;
+  ctx.font = "800 22px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "#0f172a";
+  ctx.fillText("Care", textX, textY);
+
+  const careW = ctx.measureText("Care").width;
+  ctx.fillStyle = "#4f46e5";
+  ctx.fillText("Audit", textX + careW, textY);
+
+  // "USA" pill badge
+  const auditW = ctx.measureText("Audit").width;
+  const badgeX = textX + careW + auditW + 8;
+  const badgeY = y + 8;
+  const badgeW = 38;
+  const badgeH = 20;
+
+  ctx.fillStyle = "#ede9fe";
+  ctx.strokeStyle = "rgba(79, 70, 229, 0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#4f46e5";
+  ctx.font = "800 10px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("USA", badgeX + badgeW / 2, badgeY + 13.5);
+  ctx.textAlign = "left";
+}
+
 function downloadComparisonImage(selected: Facility[]) {
   const cols = selected.length;
   const labelColW = 280;
@@ -77,7 +148,7 @@ function downloadComparisonImage(selected: Facility[]) {
   const tableW = labelColW + valueColW * cols;
   const width = tableW + padX * 2;
 
-  const headerH = 112;
+  const headerH = 134;
   const tableHeadH = 68;
   const rowH = 48;
   const tableH = tableHeadH + metrics.length * rowH;
@@ -100,21 +171,27 @@ function downloadComparisonImage(selected: Facility[]) {
   ctx.fillStyle = "#4f46e5";
   ctx.fillRect(0, 0, width, 6);
 
-  // Header
-  ctx.fillStyle = "#4f46e5";
-  ctx.font = "800 13px system-ui, -apple-system, sans-serif";
-  ctx.fillText("CAREAUDIT USA  ·  PUBLIC CMS DATA", padX, 42);
+  // Exact CareAudit USA Logo
+  drawCareAuditLogo(ctx, padX, 24);
 
+  // Right-side tag in header
+  ctx.fillStyle = "#64748b";
+  ctx.font = "700 11px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("PUBLIC CMS DATA  ·  COMPARISON REPORT", width - padX, 45);
+  ctx.textAlign = "left";
+
+  // Title & subtitle
   ctx.fillStyle = "#0f172a";
   ctx.font = "800 26px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Side-by-side care comparison", padX, 74);
+  ctx.fillText("Side-by-side care comparison", padX, 94);
 
   ctx.fillStyle = "#64748b";
   ctx.font = "400 13px system-ui, -apple-system, sans-serif";
   ctx.fillText(
     "Best reported values are highlighted. Ratings are not a guarantee of quality.",
     padX,
-    96,
+    116,
   );
 
   // Table card
@@ -245,7 +322,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const shareText = `Compare nursing homes: ${selected.map((f) => f.name).join(" vs ")} — see official CMS ratings, staffing & federal fines on CareAudit USA: ${SITE_URL}`;
   const shareUrl = SITE_URL;
 
- async function handleCopyLink() {
+  async function handleCopyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
