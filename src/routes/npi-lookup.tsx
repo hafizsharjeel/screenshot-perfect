@@ -14,6 +14,13 @@ import {
   X,
   Phone,
   MapPin,
+  Sparkles,
+  FileCheck2,
+  BadgeCheck,
+  Stethoscope,
+  ClipboardCheck,
+  Hash,
+  Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { npiOptions, meta, states, type Provider } from "@/lib/care-data";
@@ -48,12 +55,75 @@ export const Route = createFileRoute("/npi-lookup")({
     meta(
       "PECOS & NPI Provider Lookup",
       "Verify Medicare PECOS enrollment, NPI details, practice addresses, and state medical licenses.",
-   "/npi-lookup",
-   ),
+      "/npi-lookup",
+    ),
   component: NpiPage,
   errorComponent: PageError,
   notFoundComponent: Missing,
 });
+
+const howToUse = [
+  {
+    step: "01",
+    Icon: Search,
+    title: "Choose Individual or Organization",
+    description:
+      "Select doctors and practitioners (NPI-1) or clinics and nursing homes (NPI-2), then enter a name, state, or exact 10-digit NPI number.",
+  },
+  {
+    step: "02",
+    Icon: BadgeCheck,
+    title: "Check Medicare PECOS Status",
+    description:
+      "Instantly see whether an individual provider has an active Medicare PECOS ordering and referring enrollment record.",
+  },
+  {
+    step: "03",
+    Icon: FileCheck2,
+    title: "Open the Full Credential Report",
+    description:
+      "Click any NPI number to view practice and mailing addresses, phone numbers, primary taxonomy codes, and state license numbers.",
+  },
+];
+
+const npiFeatures = [
+  {
+    Icon: CheckCircle2,
+    title: "Medicare PECOS Enrollment",
+    description:
+      "Verify active ordering and referring eligibility for Part B, DME, and HHA claims directly against the CMS PECOS file.",
+  },
+  {
+    Icon: Database,
+    title: "Live NPPES Registry Data",
+    description:
+      "Pulls real-time records straight from the official federal NPPES API with enumeration dates and last-updated timestamps.",
+  },
+  {
+    Icon: ClipboardCheck,
+    title: "Taxonomy & State Licenses",
+    description:
+      "Inspect primary and secondary medical specialties alongside state codes and official license numbers in one clean table.",
+  },
+  {
+    Icon: MapPin,
+    title: "Practice vs. Mailing Address",
+    description:
+      "Clearly separates physical practice locations from billing and mailing addresses, plus direct office phone numbers.",
+  },
+  {
+    Icon: Stethoscope,
+    title: "Doctors & Organizations",
+    description:
+      "Switch smoothly between individual clinicians (MD, DO, NP, PA) and healthcare organizations, clinics, or rehab facilities.",
+  },
+  {
+    Icon: Hash,
+    title: "Direct 10-Digit NPI Lookup",
+    description:
+      "Skip the name search—paste any 10-digit NPI number to jump straight to that provider's verified record and copy it in one click.",
+  },
+];
 
 function normalizeStateInput(raw: string): string {
   const clean = raw.trim().toLowerCase();
@@ -180,7 +250,7 @@ function NpiPage() {
       </p>
 
       {/* Individual vs Organization Toggle */}
-      <div className="mt-8 flex gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         {[
           { value: "individual", label: "Individuals (Doctors / Practitioners)", Icon: UserRound },
           { value: "organization", label: "Organizations / Facilities", Icon: Building2 },
@@ -366,8 +436,76 @@ function NpiPage() {
         </div>
       )}
 
+      {/* How to Use & Key Features (Shown before search so results stay clean) */}
+      {!hasQuery && (
+        <>
+          <section className="mt-14">
+            <div className="max-w-2xl">
+              <div className="eyebrow">
+                <Sparkles className="size-3.5" />
+                How it works
+              </div>
+              <h2 className="section-title mt-3">Verify any provider in three steps.</h2>
+              <p className="section-subtitle">
+                Check Medicare enrollment and official credentials quickly—no account required.
+              </p>
+            </div>
+            <div className="mt-7 grid gap-5 md:grid-cols-3">
+              {howToUse.map((item) => (
+                <div
+                  key={item.step}
+                  className="group flex flex-col rounded-xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <item.Icon className="size-5" />
+                    </div>
+                    <span className="text-2xl font-bold tracking-tight text-muted-foreground/30 tabular-nums">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-base font-semibold tracking-tight">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-14 border-t border-border pt-12">
+            <div className="max-w-2xl">
+              <div className="eyebrow">
+                <ShieldCheck className="size-3.5" />
+                Key features
+              </div>
+              <h2 className="section-title mt-3">Everything included in each lookup.</h2>
+              <p className="section-subtitle">
+                Built for patients, billing teams, credentialing specialists, and researchers.
+              </p>
+            </div>
+            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {npiFeatures.map((feat) => (
+                <div
+                  key={feat.title}
+                  className="flex flex-col rounded-xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                  <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <feat.Icon className="size-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold tracking-tight">{feat.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {feat.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
       {/* Disclaimer */}
-      <p className="mt-10 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-12 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
         <strong>Disclaimer:</strong> PECOS enrollment indicates that the physician or non-physician practitioner is eligible to order and refer Part B, DME, and HHA claims in the Medicare program and has an active enrollment record in CMS PECOS. Data is retrieved live from official CMS PECOS and NPPES registries.
       </p>
 
