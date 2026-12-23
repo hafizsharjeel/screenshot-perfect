@@ -64,7 +64,7 @@ export const Route = createFileRoute("/facility/$slug")({
 
 function Organization({ name, state }: { name: string; state: string }) {
   const { data } = useSuspenseQuery(
-    npiOptions({ q: `${name} ${state}`, type: "organization", limit: 3 }),
+    npiOptions({ firstName: name, state, type: "organization", limit: 3 }),
   );
   const first = data.rows[0];
   return first ? (

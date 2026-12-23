@@ -14,28 +14,117 @@ import {
   Activity,
   TriangleAlert,
   MapPin,
+  Scale,
+  BookOpen,
+  Sparkles,
+  CheckCircle2,
+  FileSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { spotlightOptions, states, meta } from "@/lib/care-data";
 import { ConnectionNote, FacilityCard, PageError, Missing } from "@/components/care/shared";
 import garden from "@/assets/careaudit-garden.asset.json";
+
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(spotlightOptions),
   head: () =>
     meta(
       "CareAudit — Clear facts. Better care.",
       "Explore nursing home ratings, federal fines, inspection records, and live NPI provider verification with CareAudit.",
-    "/",
-  ),
+      "/",
+    ),
   component: Home,
   errorComponent: PageError,
   notFoundComponent: Missing,
 });
+
+const howItWorks = [
+  {
+    step: "01",
+    Icon: Search,
+    title: "Search any facility or provider",
+    description:
+      "Look up 14,681 CMS-certified nursing homes by name, city, state, or ZIP code—or verify doctors and staff via live NPI lookup.",
+  },
+  {
+    step: "02",
+    Icon: FileSearch,
+    title: "Review safety & fine records",
+    description:
+      "Inspect official federal fines, deficiency citations, and public enforcement histories in one clean, easy-to-read report.",
+  },
+  {
+    step: "03",
+    Icon: CheckCircle2,
+    title: "Compare & decide with confidence",
+    description:
+      "Put facilities side by side to spot patterns, check compliance, and choose safer care for your loved ones.",
+  },
+];
+
+const features = [
+  {
+    Icon: FileWarning,
+    title: "Federal Fine Audits",
+    description:
+      "See exact dollar amounts of reported CMS civil monetary penalties and spot facilities with repeated enforcement actions.",
+    to: "/search",
+    search: { sort: "high" },
+    cta: "View highest fines",
+  },
+  {
+    Icon: ClipboardList,
+    title: "Inspection Citations",
+    description:
+      "Browse 316,000+ public inspection citations so you know what regulators actually found during on-site visits.",
+    to: "/search",
+    search: undefined,
+    cta: "Explore records",
+  },
+  {
+    Icon: BadgeCheck,
+    title: "Live NPI Verification",
+    description:
+      "Verify healthcare providers directly against the official NPPES registry to confirm credentials and specialties.",
+    to: "/npi-lookup",
+    search: undefined,
+    cta: "Run NPI lookup",
+  },
+  {
+    Icon: Scale,
+    title: "Side-by-Side Comparison",
+    description:
+      "Shortlist multiple nursing homes and compare their federal fines, citations, and key metrics together on one screen.",
+    to: "/search",
+    search: undefined,
+    cta: "Compare facilities",
+  },
+  {
+    Icon: MapPin,
+    title: "50-State Coverage",
+    description:
+      "Drill down into local nursing homes across all 50 states plus Washington, DC using consistent national standards.",
+    to: "/state/$stateCode",
+    params: { stateCode: "CA" },
+    cta: "Browse by state",
+  },
+  {
+    Icon: BookOpen,
+    title: "Plain-English Guides",
+    description:
+      "Understand CMS ratings, inspection terms, and what questions to ask during a facility tour before making a choice.",
+    to: "/guides",
+    search: undefined,
+    cta: "Read guides",
+  },
+];
+
 function Home() {
   const [tab, setTab] = useState("facility");
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   const { data } = useSuspenseQuery(spotlightOptions);
+
   return (
     <main>
       <section className="hero">
@@ -125,6 +214,7 @@ function Home() {
           </div>
         </div>
       </section>
+
       <section className="trust-strip">
         <div className="wrap grid grid-cols-2 gap-x-5 lg:grid-cols-4">
           {[
@@ -147,6 +237,46 @@ function Home() {
           ))}
         </div>
       </section>
+
+      {/* How It Works Section */}
+      <section className="border-b bg-secondary/30">
+        <div className="wrap section">
+          <div className="max-w-2xl">
+            <div className="eyebrow">
+              <Sparkles className="size-3.5" />
+              How CareAudit works
+            </div>
+            <h2 className="section-title mt-3">From question to clarity in three steps.</h2>
+            <p className="section-subtitle">
+              We turn scattered federal healthcare databases into straightforward reports you can
+              actually understand and act on.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {howItWorks.map((item) => (
+              <div
+                key={item.step}
+                className="group relative flex flex-col rounded-xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <item.Icon className="size-5" />
+                  </div>
+                  <span className="text-2xl font-bold tracking-tight text-muted-foreground/30 tabular-nums">
+                    {item.step}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-base font-semibold tracking-tight">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Spotlight Section */}
       <section className="wrap section">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -183,6 +313,70 @@ function Home() {
           Source: CMS Care Compare · Public federal enforcement records
         </p>
       </section>
+
+      {/* Key Features Section */}
+      <section className="border-t bg-background">
+        <div className="wrap section">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <div className="eyebrow">
+                <ShieldCheck className="size-3.5" />
+                Platform features
+              </div>
+              <h2 className="section-title mt-3">Everything you need to vet care properly.</h2>
+              <p className="section-subtitle">
+                Public federal enforcement records, live provider checks, and practical comparison
+                tools built for families and researchers.
+              </p>
+            </div>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feat) => (
+              <div
+                key={feat.title}
+                className="group flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <feat.Icon className="size-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold tracking-tight">{feat.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {feat.description}
+                  </p>
+                </div>
+                <div className="mt-5 pt-2">
+                  <Button
+                    asChild
+                    variant="link"
+                    size="sm"
+                    className="h-auto p-0 text-xs font-medium text-primary"
+                  >
+                    {"params" in feat && feat.params ? (
+                      <Link to="/state/$stateCode" params={feat.params}>
+                        {feat.cta}
+                        <ArrowUpRight className="ml-1 size-3.5" />
+                      </Link>
+                    ) : feat.search ? (
+                      <Link to="/search" search={feat.search}>
+                        {feat.cta}
+                        <ArrowUpRight className="ml-1 size-3.5" />
+                      </Link>
+                    ) : (
+                      <Link to={feat.to as "/search" | "/npi-lookup" | "/guides"}>
+                        {feat.cta}
+                        <ArrowUpRight className="ml-1 size-3.5" />
+                      </Link>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* States Section */}
       <section className="border-t bg-secondary/40">
         <div className="wrap section">
           <div className="flex items-end justify-between gap-3">
