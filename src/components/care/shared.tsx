@@ -15,10 +15,13 @@ import {
   Building2,
   Search,
   BookOpen,
+  Download,
+  Share2,
+  Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { money, number, canCompare, type Facility, type Provider } from "@/lib/care-data";
+import { money, number, canCompare, SITE_URL, type Facility, type Provider } from "@/lib/care-data";
 
 const ComparisonContext = createContext<{ selected: Facility[]; toggle: (f: Facility) => void }>({
   selected: [],
@@ -45,10 +48,177 @@ export const metrics: {
   { label: "Nurse turnover", key: "nurse_turnover_pct", low: true, format: (n) => `${number(n)}%` },
 ];
 
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, 2);
+}
+
+function downloadComparisonImage(selected: Facility[]) {
+  const cols = selected.length;
+  const labelColW = 280;
+  const valueColW = cols === 2 ? 290 : 250;
+  const padX = 40;
+  const tableW = labelColW + valueColW * cols;
+  const width = tableW + padX * 2;
+
+  const headerH = 112;
+  const tableHeadH = 68;
+  const rowH = 48;
+  const tableH = tableHeadH + metrics.length * rowH;
+  const footerH = 74;
+  const height = headerH + tableH + footerH + 24;
+
+  const scale = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+
+  // Background
+  ctx.fillStyle = "#f8f7fc";
+  ctx.fillRect(0, 0, width, height);
+
+  // Top accent bar
+  ctx.fillStyle = "#4f46e5";
+  ctx.fillRect(0, 0, width, 6);
+
+  // Header
+  ctx.fillStyle = "#4f46e5";
+  ctx.font = "800 13px system-ui, -apple-system, sans-serif";
+  ctx.fillText("CAREAUDIT USA  ·  PUBLIC CMS DATA", padX, 42);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "800 26px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Side-by-side care comparison", padX, 74);
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "400 13px system-ui, -apple-system, sans-serif";
+  ctx.fillText(
+    "Best reported values are highlighted. Ratings are not a guarantee of quality.",
+    padX,
+    96,
+  );
+
+  // Table card
+  const tableX = padX;
+  const tableY = headerH;
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(tableX, tableY, tableW, tableH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Table header row background
+  ctx.fillStyle = "#f1f0fb";
+  ctx.beginPath();
+  ctx.roundRect(tableX, tableY, tableW, tableHeadH, [12, 12, 0, 0]);
+  ctx.fill();
+
+  // Column headers
+  ctx.fillStyle = "#475569";
+  ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Measure", tableX + 18, tableY + 40);
+
+  selected.forEach((f, idx) => {
+    const cx = tableX + labelColW + idx * valueColW + 14;
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+    const lines = wrapCanvasText(ctx, f.name, valueColW - 28);
+    lines.forEach((l, li) => {
+      ctx.fillText(l, cx, tableY + (lines.length === 1 ? 40 : 30 + li * 17));
+    });
+  });
+
+  // Rows
+  metrics.forEach((m, rIdx) => {
+    const ry = tableY + tableHeadH + rIdx * rowH;
+
+    // Divider
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(tableX, ry);
+    ctx.lineTo(tableX + tableW, ry);
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 13px system-ui, -apple-system, sans-serif";
+    ctx.fillText(m.label, tableX + 18, ry + 29);
+
+    const values = selected.map((f) => Number(f[m.key]));
+    const best = m.low ? Math.min(...values) : Math.max(...values);
+
+    selected.forEach((f, cIdx) => {
+      const cellX = tableX + labelColW + cIdx * valueColW;
+      const isBest = Number(f[m.key]) === best;
+
+      if (isBest) {
+        ctx.fillStyle = "#ede9fe";
+        ctx.fillRect(cellX, ry + 1, valueColW - (cIdx === cols - 1 ? 1 : 0), rowH - 2);
+      }
+
+      const text = f[m.key] == null ? "Not reported" : (m.format ?? number)(Number(f[m.key]));
+      ctx.fillStyle = isBest ? "#3730a3" : "#475569";
+      ctx.font = isBest
+        ? "700 13px system-ui, -apple-system, sans-serif"
+        : "400 13px system-ui, -apple-system, sans-serif";
+      ctx.fillText(text, cellX + 14, ry + 29);
+    });
+  });
+
+  // Branded Footer with Link
+  const fy = tableY + tableH + 22;
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "700 14px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Compare nursing homes & federal fines free at:", padX, fy + 22);
+
+  ctx.fillStyle = "#4f46e5";
+  ctx.font = "800 15px system-ui, -apple-system, sans-serif";
+  ctx.fillText("https://careauditusa.com", padX, fy + 44);
+
+  const dateStr = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+  ctx.fillStyle = "#64748b";
+  ctx.font = "500 12px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`Source: CMS Care Compare  ·  ${dateStr}`, width - padX, fy + 34);
+  ctx.textAlign = "left";
+
+  const link = document.createElement("a");
+  link.download = `careaudit-comparison-${Date.now()}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
   const [selected, setSelected] = useState<Facility[]>([]);
   const [open, setOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
   useEffect(() => {
     const value = localStorage.getItem("careaudit-theme") === "dark";
@@ -70,6 +240,25 @@ export function Shell({ children }: { children: ReactNode }) {
           ? [...prev, f]
           : prev,
     );
+  }
+
+  const shareText = `Compare nursing homes: ${selected.map((f) => f.name).join(" vs ")} — see official CMS ratings, staffing & federal fines on CareAudit USA: ${SITE_URL}`;
+  const shareUrl = SITE_URL;
+
+ async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard errors
+    }
+  }
+
+  function handleDownload() {
+    downloadComparisonImage(selected);
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2000);
   }
 
   return (
@@ -239,6 +428,53 @@ export function Shell({ children }: { children: ReactNode }) {
                 })}
               </tbody>
             </table>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-accent/40 p-3.5">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Share2 className="size-4 text-primary" />
+              <span>
+                Share this comparison — includes{" "}
+                <strong className="text-foreground">careauditusa.com</strong> link
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" onClick={handleDownload}>
+                {downloaded ? <Check className="size-3.5" /> : <Download className="size-3.5" />}
+                {downloaded ? "Saved PNG" : "Download Image"}
+              </Button>
+              <Button size="sm" variant="outline" onClick={handleCopyLink}>
+                {copiedLink ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+                {copiedLink ? "Copied!" : "Copy link"}
+              </Button>
+              <Button size="sm" variant="outline" asChild>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp
+                </a>
+              </Button>
+              <Button size="sm" variant="outline" asChild>
+                <a
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  X
+                </a>
+              </Button>
+              <Button size="sm" variant="outline" asChild>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Facebook
+                </a>
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
