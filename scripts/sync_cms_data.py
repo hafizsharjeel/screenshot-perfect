@@ -39,8 +39,11 @@ def download_csv_rows(url: str):
     cmd = [
         "curl",
         "-fsSL",
+        "--compressed",
         "--retry",
         "3",
+        "--retry-delay",
+        "5",
         "-H",
         (
             "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -48,9 +51,25 @@ def download_csv_rows(url: str):
             "Chrome/131.0.0.0 Safari/537.36"
         ),
         "-H",
-        "Accept: text/csv,application/csv,*/*",
+        "Accept: text/csv,application/csv,text/plain;q=0.9,*/*;q=0.8",
         "-H",
         "Accept-Language: en-US,en;q=0.9",
+        "-H",
+        "Referer: https://data.cms.gov/",
+        "-H",
+        "Origin: https://data.cms.gov",
+        "-H",
+        'Sec-Ch-Ua: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+        "-H",
+        "Sec-Ch-Ua-Mobile: ?0",
+        "-H",
+        'Sec-Ch-Ua-Platform: "Windows"',
+        "-H",
+        "Sec-Fetch-Dest: empty",
+        "-H",
+        "Sec-Fetch-Mode: cors",
+        "-H",
+        "Sec-Fetch-Site: same-origin",
         url,
     ]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
