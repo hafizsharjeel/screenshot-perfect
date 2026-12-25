@@ -7,8 +7,8 @@ export const Route = createFileRoute("/privacy")({
     meta(
       "Privacy Policy | CareAudit USA",
       "Privacy Policy for CareAudit USA, including Google AdSense cookie disclosures, local browser storage, and user privacy rights.",
-    "/privacy",
-  ),
+      "/privacy",
+    ),
   component: PrivacyPage,
 });
 
@@ -43,9 +43,8 @@ function PrivacyPage() {
             </li>
             <li>
               <strong className="text-foreground">Local Browser Storage:</strong> Features such as
-              the side-by-side facility comparison list and Pro Access Pass activation key are
-              stored locally in your browser&apos;s <code>localStorage</code> so you do not need a
-              password or account.
+              the side-by-side facility comparison list are stored locally in your browser&apos;s{" "}
+              <code>localStorage</code> so you do not need a password or account.
             </li>
             <li>
               <strong className="text-foreground">Voluntary Communications:</strong> If you email us
@@ -99,12 +98,13 @@ function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="section-title text-foreground">4. Payment Processing for Pro Reports</h2>
+          <h2 className="section-title text-foreground">
+            4. Free PDF Reports &amp; Local Processing
+          </h2>
           <p className="mt-2">
-            When you purchase a 30-day Pro Legal Dossier Pass, payment is processed securely by our
-            authorized merchant of record (such as Polar.sh or Paddle). CareAudit USA does not
-            collect, process, or store your credit card or bank account details on our servers.
-            Generated PDF reports are compiled directly inside your web browser.
+            CareAudit USA is currently free to use, and we do not collect, process, or store credit
+            card or bank account details. Any generated PDF reports are compiled directly inside
+            your web browser rather than uploaded to our servers.
           </p>
         </section>
 

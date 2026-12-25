@@ -61,17 +61,16 @@ function TermsPage() {
           </p>
         </section>
 
-        <section>
+       <section>
           <h2 className="section-title text-foreground">
-            3. Pro Legal Dossier PDF &amp; 30-Day Access Pass
+            3. Free PDF Reports &amp; Export Tools
           </h2>
           <p className="mt-2">
-            The optional Pro Legal Dossier ($19 for a 30-day pass) provides formatted PDF exports,
-            automated benchmark calculations, and public regulatory reference templates (such as 42
-            CFR 483.10 records request templates). Pro passes are licensed for personal, family, or
-            individual client case review and may not be resold or redistributed commercially. If you
-            experience any technical issue generating your PDF, contact support within 7 days for
-            assistance or a refund.
+            CareAudit USA currently provides formatted PDF exports, automated benchmark
+            calculations, and public regulatory reference templates (such as 42 CFR 483.10 records
+            request templates) free of charge. These reports are provided for personal, family, or
+            individual client case review and may not be resold or redistributed commercially. We
+            reserve the right to introduce optional paid features in the future with updated terms.
           </p>
         </section>
 
