@@ -129,10 +129,10 @@ function Home() {
     <main>
       <section className="hero">
         <img
-          className="hero-image"
-          src={garden.url}
-          alt="A nurse and an older resident walking together in a sunny care-home garden"
-        />
+  className="hero-image"
+  src="/hero-garden.jpeg"
+  alt="Sunny courtyard garden at a senior care community"
+/>
         <div className="hero-wash" />
         <div className="wrap hero-content">
           <div className="eyebrow">

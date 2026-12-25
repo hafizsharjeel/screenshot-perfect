@@ -397,7 +397,20 @@ export function Shell({ children }: { children: ReactNode }) {
               asChild
               size="icon"
               variant="ghost"
+              className="sm:hidden"
+              title="Guides"
+              aria-label="Guides"
+            >
+              <Link to="/guides">
+                <BookOpen />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="icon"
+              variant="ghost"
               className="lg:hidden"
+              title="Find a facility"
               aria-label="Find a facility"
             >
               <Link to="/search">
@@ -425,6 +438,12 @@ export function Shell({ children }: { children: ReactNode }) {
               aria-label="Footer navigation"
               className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-foreground/80"
             >
+              <Link to="/npi-lookup" className="hover:text-primary">
+                NPI Lookup
+              </Link>
+              <Link to="/guides" className="hover:text-primary">
+                Guides
+              </Link>
               <Link to="/about" className="hover:text-primary">
                 About
               </Link>
