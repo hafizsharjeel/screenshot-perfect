@@ -4,10 +4,12 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from datetime import datetime, timezone
 
 import psycopg2
+from psycopg2.extras import execute_values
 
 DB_URL = os.environ.get("SUPABASE_DB_URL")
 if not DB_URL:
@@ -36,63 +38,66 @@ URLS = {
 
 def download_csv_rows(url: str):
     print(f"Downloading: {url}")
-    cmd = [
-        "curl",
-        "-fsSL",
-        "--compressed",
-        "--retry",
-        "3",
-        "--retry-delay",
-        "5",
-        "-H",
-        (
-            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/131.0.0.0 Safari/537.36"
-        ),
-        "-H",
-        "Accept: text/csv,application/csv,text/plain;q=0.9,*/*;q=0.8",
-        "-H",
-        "Accept-Language: en-US,en;q=0.9",
-        "-H",
-        "Referer: https://data.cms.gov/",
-        "-H",
-        "Origin: https://data.cms.gov",
-        "-H",
-        'Sec-Ch-Ua: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
-        "-H",
-        "Sec-Ch-Ua-Mobile: ?0",
-        "-H",
-        'Sec-Ch-Ua-Platform: "Windows"',
-        "-H",
-        "Sec-Fetch-Dest: empty",
-        "-H",
-        "Sec-Fetch-Mode: cors",
-        "-H",
-        "Sec-Fetch-Site: same-origin",
-        url,
-    ]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    fd, tmp_path = tempfile.mkstemp(suffix=".csv")
+    os.close(fd)
     try:
-        text_stream = io.TextIOWrapper(
-            proc.stdout, encoding="utf-8-sig", errors="replace"
-        )
-        reader = csv.DictReader(text_stream)
-        for row in reader:
-            yield {
-                k.strip(): (v.strip() if isinstance(v, str) else v)
-                for k, v in row.items()
-                if k
-            }
-    finally:
-        proc.stdout.close()
-        stderr_out = proc.stderr.read().decode("utf-8", errors="replace")
-        proc.stderr.close()
-        ret = proc.wait()
-        if ret != 0:
+        cmd = [
+            "curl",
+            "-fsSL",
+            "--http1.1",
+            "--compressed",
+            "--retry",
+            "5",
+            "--retry-delay",
+            "5",
+            "--retry-all-errors",
+            "-H",
+            (
+                "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "-H",
+            "Accept: text/csv,application/csv,text/plain;q=0.9,*/*;q=0.8",
+            "-H",
+            "Accept-Language: en-US,en;q=0.9",
+            "-H",
+            "Referer: https://data.cms.gov/",
+            "-H",
+            "Origin: https://data.cms.gov",
+            "-H",
+            'Sec-Ch-Ua: "Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+            "-H",
+            "Sec-Ch-Ua-Mobile: ?0",
+            "-H",
+            'Sec-Ch-Ua-Platform: "Windows"',
+            "-H",
+            "Sec-Fetch-Dest: empty",
+            "-H",
+            "Sec-Fetch-Mode: cors",
+            "-H",
+            "Sec-Fetch-Site: same-origin",
+            "-o",
+            tmp_path,
+            url,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
             raise RuntimeError(
-                f"curl failed (exit {ret}) for {url}: {stderr_out.strip()}"
+                f"curl failed (exit {res.returncode}) for {url}: {res.stderr.strip()}"
             )
+
+        with open(tmp_path, "r", encoding="utf-8-sig", errors="replace", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                yield {
+                    k.strip(): (v.strip() if isinstance(v, str) else v)
+                    for k, v in row.items()
+                    if k
+                }
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
 
 def to_int(val):
@@ -191,10 +196,10 @@ def sync_nursing_homes(conn):
         )
         print(f"Loaded {def_total} deficiencies.")
 
-    # 3. Facilities (slug preserve karke upsert)
+    # 3. Facilities (batch upsert, slug preserved)
     print("Syncing facilities...")
     now_iso = datetime.now(timezone.utc).isoformat()
-    fac_rows = 0
+    fac_values = []
 
     for row in download_csv_rows(URLS["facilities"]):
         ccn = row.get("CMS Certification Number (CCN)") or row.get("Federal Provider Number")
@@ -205,7 +210,42 @@ def sync_nursing_homes(conn):
         state = row.get("State") or row.get("Provider State") or ""
         slug = slugify(name, city, state, ccn)
 
-        cur.execute(
+        fac_values.append(
+            (
+                ccn,
+                slug,
+                name,
+                row.get("Provider Address") or None,
+                city or None,
+                state or None,
+                row.get("ZIP Code") or row.get("Provider Zip Code") or None,
+                row.get("Telephone Number") or row.get("Provider Phone Number") or None,
+                to_int(row.get("Number of Certified Beds")),
+                row.get("Ownership Type") or None,
+                to_bool(row.get("Provider Changed Ownership in Last 12 Months")),
+                to_bool(row.get("Abuse Icon")),
+                to_int(row.get("Overall Rating")),
+                to_int(row.get("Health Inspection Rating")),
+                to_int(row.get("Staffing Rating")),
+                to_int(row.get("QM Rating")),
+                to_float(row.get("Reported RN Staffing Hours per Resident per Day")),
+                to_float(row.get("Reported Total Nurse Staffing Hours per Resident per Day")),
+                to_float(
+                    row.get(
+                        "Total number of nurse staff hours per resident per day on the weekend"
+                    )
+                ),
+                to_float(row.get("Total nursing staff turnover")),
+                round(fines_sum.get(ccn, 0.0), 2),
+                fines_count.get(ccn, 0),
+                def_count.get(ccn, 0),
+                now_iso,
+            )
+        )
+
+    if fac_values:
+        execute_values(
+            cur,
             """
             INSERT INTO public.facilities (
                 ccn, slug, name, address, city, state, zip, phone, beds,
@@ -215,15 +255,7 @@ def sync_nursing_homes(conn):
                 total_nurse_hours_per_day, weekend_nurse_hours_per_day,
                 nurse_turnover_pct, total_fines_amount, total_fines_count,
                 total_deficiencies_count, updated_at
-            ) VALUES (
-                %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                %s, %s, %s,
-                %s, %s, %s,
-                %s, %s,
-                %s, %s,
-                %s, %s, %s,
-                %s, %s
-            )
+            ) VALUES %s
             ON CONFLICT (ccn) DO UPDATE SET
                 name = EXCLUDED.name,
                 address = EXCLUDED.address,
@@ -248,36 +280,11 @@ def sync_nursing_homes(conn):
                 total_deficiencies_count = EXCLUDED.total_deficiencies_count,
                 updated_at = EXCLUDED.updated_at
             """,
-            (
-                ccn,
-                slug,
-                name,
-                row.get("Provider Address") or None,
-                city or None,
-                state or None,
-                row.get("ZIP Code") or row.get("Provider Zip Code") or None,
-                row.get("Telephone Number") or row.get("Provider Phone Number") or None,
-                to_int(row.get("Number of Certified Beds")),
-                row.get("Ownership Type") or None,
-                to_bool(row.get("Provider Changed Ownership in Last 12 Months")),
-                to_bool(row.get("Abuse Icon")),
-                to_int(row.get("Overall Rating")),
-                to_int(row.get("Health Inspection Rating")),
-                to_int(row.get("Staffing Rating")),
-                to_int(row.get("QM Rating")),
-                to_float(row.get("Reported RN Staffing Hours per Resident per Day")),
-                to_float(row.get("Reported Total Nurse Staffing Hours per Resident per Day")),
-                to_float(row.get("Total number of nurse staff hours per resident per day on the weekend")),
-                to_float(row.get("Total nursing staff turnover")),
-                round(fines_sum.get(ccn, 0.0), 2),
-                fines_count.get(ccn, 0),
-                def_count.get(ccn, 0),
-                now_iso,
-            ),
+            fac_values,
+            page_size=500,
         )
-        fac_rows += 1
 
-    print(f"Upserted {fac_rows} facilities.")
+    print(f"Upserted {len(fac_values)} facilities.")
     conn.commit()
 
 
@@ -293,7 +300,9 @@ def sync_pecos(conn):
             buf.write(f"{npi}\n")
 
     if len(seen) < 100000:
-        print(f"WARNING: Only {len(seen)} NPIs fetched from PECOS URL. Skipping truncate for safety.")
+        print(
+            f"WARNING: Only {len(seen)} NPIs fetched from PECOS URL. Skipping truncate for safety."
+        )
         return
 
     cur = conn.cursor()
