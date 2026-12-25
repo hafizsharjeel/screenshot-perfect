@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import { Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { Link, useLocation, type ErrorComponentProps } from "@tanstack/react-router";
 import {
   ShieldCheck,
   Sun,
@@ -296,6 +296,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+const { pathname } = useLocation();
+  const isSearchPage = pathname.startsWith("/search");
 
   useEffect(() => {
     const value = localStorage.getItem("careaudit-theme") === "dark";
@@ -410,11 +412,11 @@ export function Shell({ children }: { children: ReactNode }) {
               size="icon"
               variant="ghost"
               className="lg:hidden"
-              title="Find a facility"
-              aria-label="Find a facility"
+              title={isSearchPage ? "NPI lookup" : "Find a facility"}
+              aria-label={isSearchPage ? "NPI lookup" : "Find a facility"}
             >
-              <Link to="/search">
-                <Building2 />
+              <Link to={isSearchPage ? "/npi-lookup" : "/search"}>
+                {isSearchPage ? <Search /> : <Building2 />}
               </Link>
             </Button>
           </div>
