@@ -79,11 +79,10 @@ function AboutPage() {
             <Building2 className="size-5" />
             <h2 className="text-base font-bold text-foreground">How CareAudit USA is Supported</h2>
           </div>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+         <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Browsing all 14,600+ facility profiles, searching NPI records, comparing facilities, and
-            downloading summary snapshots is free. To fund server infrastructure and data updates, we
-            display clearly labeled advertisements and offer an optional Pro Legal Dossier PDF
-            export.
+            downloading PDF summary reports is completely free. To fund server infrastructure and
+            data updates, we display clearly labeled advertisements.
           </p>
         </section>
       </div>

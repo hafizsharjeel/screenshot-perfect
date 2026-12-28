@@ -105,7 +105,7 @@ const features = [
     description:
       "Drill down into local nursing homes across all 50 states plus Washington, DC using consistent national standards.",
     to: "/state/$stateCode",
-    params: { stateCode: "CA" },
+    params: { stateCode: "ca" },
     cta: "Browse by state",
   },
   {
@@ -206,7 +206,7 @@ function Home() {
                 key={code}
                 className="h-6 px-2 text-[11px]"
               >
-                <Link to="/state/$stateCode" params={{ stateCode: code }}>
+                <Link to="/state/$stateCode" params={{ stateCode: code.toLowerCase() }}>
                   {code}
                 </Link>
               </Button>
@@ -401,7 +401,7 @@ function Home() {
                 className="state-link"
                 key={s.code}
                 to="/state/$stateCode"
-                params={{ stateCode: s.code }}
+                params={{ stateCode: s.code.toLowerCase() }}
               >
                 <span>{s.name}</span>
                 <ArrowUpRight className="ml-1 size-3 shrink-0 text-muted-foreground" />

@@ -41,9 +41,12 @@ function StatePage() {
         if (next.state !== state) {
           void navigate({ to: "/search", search: next });
         } else {
-          void navigate({ to: "/state/$stateCode", params: { stateCode }, search: next });
-        }
-      }}
+          void navigate({
+            to: "/state/$stateCode",
+            params: { stateCode: stateCode.toLowerCase() },
+            search: next,
+          });
+        }}}
       title={`Nursing homes in ${states.find((s) => s.code === state)?.name ?? state}`}
     />
   );
