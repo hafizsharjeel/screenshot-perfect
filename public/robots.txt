@@ -1,28 +1,10 @@
 User-agent: Mediapartners-Google
 Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: Googlebot
-Allow: /
 Disallow: /facility/
-Disallow: /api/
-Disallow: /*?*
-
-User-agent: Bingbot
-Allow: /
-Disallow: /facility/
-Disallow: /api/
-Disallow: /*?*
 
 User-agent: *
 Allow: /
 Disallow: /facility/
 Disallow: /api/
-Disallow: /*?*
 
 Sitemap: https://careauditusa.com/sitemap.xml
